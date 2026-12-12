@@ -1,0 +1,35 @@
+// Initial User Profile - clean initial state (no mock activity)
+export const CURRENT_USER = {
+  id: "usr-guest",
+  name: "Guest Builder",
+  handle: "guest",
+  avatar: "",
+  title: "Software Engineer",
+  affiliation: "Independent Developer",
+  location: "Global",
+  bio: "Welcome to HackOn! Update your profile to showcase your skills, track competitions, and form teams with other builders.",
+  availableForTeams: true,
+  lookingForRoles: [],
+  rating: 1200,
+  globalRank: "-",
+  tier: "Novice Builder",
+  totalPrizesEarned: 0,
+  hackathonsWon: 0,
+  hackathonsParticipated: 0,
+  challengesSolved: 0,
+  streakDays: 0,
+  xp: 0,
+  skills: [],
+  socials: {
+    github: "",
+    twitter: "",
+    linkedin: "",
+    website: ""
+  },
+  registeredHackathons: [],
+  solvedChallengeIds: [],
+  squadMemberships: [],
+  badges: [],
+  recentActivity: [],
+  contributionHeatmap: Array(28).fill(0)
+};

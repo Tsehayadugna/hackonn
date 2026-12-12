@@ -1,0 +1,321 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ----------------------------------------------------
+// 1. User, Profile & Activity
+// ----------------------------------------------------
+
+enum UserRole {
+  USER
+  ORGANIZER
+  ADMIN
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  name         String
+  handle       String        @unique
+  role         UserRole      @default(USER)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  profile      Profile?
+  activities   Activity[]
+
+  organizedHackathons  Hackathon[]            @relation("OrganizerHackathons")
+  registrations        HackathonRegistration[]
+  ledTeams             Team[]                 @relation("TeamLeader")
+  teamMembers          TeamMember[]
+  teamInvitesSent      TeamInvite[]           @relation("Inviter")
+  submissions          ProjectSubmission[]
+  challengeSubmissions ChallengeSubmission[]
+  bookmarks            Bookmark[]
+}
+
+model Profile {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title             String?  @default("Software Engineer")
+  affiliation       String?  @default("Independent Developer")
+  location          String?  @default("Global")
+  bio               String?  @default("Building awesome software on HackOn.")
+  avatar            String?  @default("")
+  availableForTeams Boolean  @default(true)
+  lookingForRoles   String[] @default([])
+  skills            Json?    @default("[]")
+  xp                Int      @default(0)
+  rating            Int      @default(1200)
+  streakDays        Int      @default(0)
+  hackathonsWon     Int      @default(0)
+  github            String?
+  twitter           String?
+  linkedin          String?
+  updatedAt         DateTime @updatedAt
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  xp        String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ----------------------------------------------------
+// 2. Hackathons, Tracks & Bookmarks
+// ----------------------------------------------------
+
+enum HackathonStatus {
+  upcoming
+  live
+  past
+}
+
+enum HackathonFormat {
+  Virtual
+  Hybrid
+  InPerson
+}
+
+model Hackathon {
+  id                   String           @id @default(cuid())
+  title                String
+  slug                 String           @unique
+  tagline              String
+  description          String
+  banner               String           @default("https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80")
+  format               HackathonFormat  @default(Virtual)
+  location             String           @default("Online")
+  status               HackathonStatus  @default(upcoming)
+  hackathonType        String           @default("bring_your_own")
+  problemStatement     String?
+  totalPrize           Float            @default(0)
+  teamSizeMax          Int              @default(4)
+  featured             Boolean          @default(false)
+  tags                 String[]         @default(["General", "Open Source"])
+
+  organizerId          String?
+  organizer            User?            @relation("OrganizerHackathons", fields: [organizerId], references: [id], onDelete: SetNull)
+  organizerName        String           @default("Community Organizer")
+  organizerType        String           @default("University Club")
+  organizerAvatar      String           @default("")
+  verified             Boolean          @default(true)
+
+  rules                String[]         @default(["Adhere to community guidelines and fair play.", "Submit working demo before the deadline."])
+  judgingCriteria      Json?            @default("[]")
+  timeline             Json?            @default("[]")
+
+  startDate            DateTime?
+  endDate              DateTime?
+  registrationDeadline DateTime?
+
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  tracks               Track[]
+  registrations        HackathonRegistration[]
+  teams                Team[]
+  submissions          ProjectSubmission[]
+  bookmarks            Bookmark[]
+}
+
+model Track {
+  id            String    @id @default(cuid())
+  hackathonId   String
+  hackathon     Hackathon @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+  name          String
+  description   String?
+  prize         Float     @default(0)
+
+  registrations HackathonRegistration[]
+  submissions   ProjectSubmission[]
+
+  @@index([hackathonId])
+}
+
+model Bookmark {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hackathonId String
+  hackathon   Hackathon @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@unique([userId, hackathonId])
+  @@index([userId])
+}
+
+// ----------------------------------------------------
+// 3. Registrations & Participation
+// ----------------------------------------------------
+
+model HackathonRegistration {
+  id             String    @id @default(cuid())
+  hackathonId    String
+  hackathon      Hackathon @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           String    @default("Builder")
+  trackId        String?
+  track          Track?    @relation(fields: [trackId], references: [id], onDelete: SetNull)
+  teamPreference String    @default("solo_looking")
+  registeredAt   DateTime  @default(now())
+
+  @@unique([hackathonId, userId])
+  @@index([hackathonId])
+  @@index([userId])
+}
+
+// ----------------------------------------------------
+// 4. Teams & Invites
+// ----------------------------------------------------
+
+model Team {
+  id           String        @id @default(cuid())
+  hackathonId  String
+  hackathon    Hackathon     @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+  name         String
+  projectIdea  String?
+  maxMembers   Int           @default(4)
+  seekingRoles String[]      @default([])
+
+  leadId       String
+  lead         User          @relation("TeamLeader", fields: [leadId], references: [id], onDelete: Cascade)
+
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  members      TeamMember[]
+  invites      TeamInvite[]
+  submissions  ProjectSubmission[]
+
+  @@index([hackathonId])
+}
+
+model TeamMember {
+  id       String   @id @default(cuid())
+  teamId   String
+  team     Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role     String   @default("Member")
+  joinedAt DateTime @default(now())
+
+  @@unique([teamId, userId])
+  @@index([teamId])
+  @@index([userId])
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+model TeamInvite {
+  id           String       @id @default(cuid())
+  teamId       String
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  inviterId    String
+  inviter      User         @relation("Inviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  inviteeEmail String
+  status       InviteStatus @default(PENDING)
+  createdAt    DateTime     @default(now())
+
+  @@index([teamId])
+  @@index([inviteeEmail])
+}
+
+// ----------------------------------------------------
+// 5. Project Submissions
+// ----------------------------------------------------
+
+model ProjectSubmission {
+  id          String    @id @default(cuid())
+  hackathonId String
+  hackathon   Hackathon @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+  teamId      String?
+  team        Team?     @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trackId     String?
+  track       Track?    @relation(fields: [trackId], references: [id], onDelete: SetNull)
+
+  title       String
+  description String
+  repoUrl     String
+  liveDemoUrl String?
+  submittedAt DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([hackathonId])
+  @@index([userId])
+}
+
+// ----------------------------------------------------
+// 6. Solo Arena Challenges & Submissions
+// ----------------------------------------------------
+
+enum ChallengeDifficulty {
+  Easy
+  Medium
+  Hard
+  Extreme
+}
+
+model SoloChallenge {
+  id               String              @id @default(cuid())
+  title            String
+  slug             String              @unique
+  description      String
+  difficulty       ChallengeDifficulty @default(Medium)
+  category         String              @default("AI Agents")
+  xpReward         Int                 @default(200)
+  timeLimitMinutes Int                 @default(60)
+  acceptanceRate   String              @default("Project")
+  solvedCount      Int                 @default(0)
+
+  starterCodes     Json
+  testCases        Json
+  constraints      String[]            @default([])
+  examples         Json?               @default("[]")
+
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  submissions      ChallengeSubmission[]
+}
+
+enum ChallengeStatus {
+  PASSED
+  FAILED
+}
+
+model ChallengeSubmission {
+  id          String          @id @default(cuid())
+  challengeId String
+  challenge   SoloChallenge   @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code        String
+  language    String          @default("typescript")
+  status      ChallengeStatus @default(PASSED)
+  latency     String?
+  submittedAt DateTime        @default(now())
+
+  @@index([challengeId])
+  @@index([userId])
+}

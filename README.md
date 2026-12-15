@@ -6,20 +6,16 @@ A modern React web application built with **Vite**, **Tailwind CSS**, and **Reac
 
 ---
 
-## 🚀 Key Features
-
-- **Futuristic & Minimal Charcoal Interface**: Designed with `#080B11` charcoal bases, `#0E1422` card surfaces, subtle borders, and `#00F0FF` electric-blue accents.
-- **7 Core Pages**:
-  1. `Landing (/)`: Hero, platform pillars for universities and enterprises, featured hackathons, solo arena showcase, metrics ticker, 4-step workflow, and minimal footer.
-  2. `Dashboard (/dashboard)`: Developer stats (ELO rating, global rank, sprint streak), registered competitions with live countdowns, squad management, and activity feed.
-  3. `Explore Hackathons (/hackathons)`: Live keyword search, domain tag filters, status tabs (Live, Upcoming, Past), format selectors, sort options, and Grid/List toggle.
-  4. `Create Hackathon (/create-hackathon)`: Multi-step wizard with real-time live preview card, custom track/prize builders, and automatic platform publishing.
-  5. `Hackathon Details (/hackathons/:id)`: Comprehensive tabs for Overview, Milestones & Timeline, Prizes & Sponsor Tracks, Squad Matchmaking & Teammate Finder, and Rules of Competition.
-  6. `Solo Arena (/solo-arena)`: Timed algorithmic sprints with split-pane problem statements, interactive code editor (TypeScript, Python, Go), and sandboxed test runner.
-  7. `Profile (/profile)`: Developer credentials, 28-day contribution heatmap, skill radar breakdown, tournament history, and achievement badges.
-- **Global Search Modal (`⌘K` / `Ctrl+K`)**: Instant platform-wide lookup for competitions, tracks, and challenges.
-- **Local Persistence & State**: Powered by `HackathonContext` with instant reactive state and `localStorage` caching.
-
+## Key Features
+- Hackathon discovery: Browse, search, and filter hackathons by status, format, and topic.
+- Hackathon creation: Organizers can publish hackathons with details, tracks, prizes, and problem statements.
+- Participant accounts: Register, sign in, and manage a developer profile.
+- Hackathon participation: Join hackathons, form teams, invite teammates, and submit projects.
+- Solo coding challenges: Browse challenges, submit solutions, and track progress.
+- Bookmarks: Save hackathons to revisit later.
+- Developer dashboard: View your profile, activity, challenge progress, and hackathon participation.
+- REST API: A Node.js and Express backend provides authentication and hackathon, team, challenge, submission, and bookmark endpoints.
+- Persistent data: PostgreSQL stores application data, managed through Prisma ORM.
 ---
 
 ## 🛠️ Tech Stack
